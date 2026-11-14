@@ -14,6 +14,7 @@ max length 256, task batch sizes). The reported dev score is the best end-of-epo
 
 import argparse
 import math
+import os
 import random
 import time
 
@@ -130,6 +131,7 @@ def make_scheduler(opt, total_steps, warmup_frac=0.1):
 
 @torch.no_grad()
 def evaluate(model, eval_sets, spec, pad_id, device, batch_size=64):
+    was_training = model.training
     model.eval()
     regression = spec["num_labels"] == 1
     scores = {}
@@ -141,7 +143,7 @@ def evaluate(model, eval_sets, spec, pad_id, device, batch_size=64):
             labels += y.tolist()
         for m in spec["metrics"]:
             scores[f"{split}/{m}"] = compute_metric(m, preds, labels)
-    model.train()
+    model.train(was_training)                     # leave the model in the mode it came in
     return 100 * sum(scores.values()) / len(scores), scores   # task score = mean of its metrics, x100
 
 
@@ -160,6 +162,8 @@ def finetune(model, train_rows, eval_sets, spec, pad_id, device, lr, wd, epochs,
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": None}[precision]
     scaler = torch.amp.GradScaler("cuda", enabled=precision == "fp16")
     print(f"train={len(train_rows)} rows, {total} steps, lr={lr}, wd={wd}, batch={batch_size}, precision={precision}")
+    if save:
+        os.makedirs(os.path.dirname(save) or ".", exist_ok=True)   # e.g. checkpoints/
 
     model.train()
     best, step, t0 = -1e9, 0, time.time()
@@ -171,8 +175,12 @@ def finetune(model, train_rows, eval_sets, spec, pad_id, device, lr, wd, epochs,
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.step(opt)
+            scale_before = scaler.get_scale()
             scaler.update()
-            sched.step()
+            # With fp16 the scaler skips the optimizer step when gradients overflow (it then lowers the
+            # scale). Advance the schedule only for real steps; this also removes the lr_scheduler warning.
+            if scaler.get_scale() >= scale_before:
+                sched.step()
             step += 1
             if step % log_every == 0:
                 print(f"  step {step}/{total}  loss {loss.item():.4f}  lr {sched.get_last_lr()[0]:.2e}  {time.time() - t0:.0f}s")

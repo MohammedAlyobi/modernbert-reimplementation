@@ -11,7 +11,6 @@ Requires `transformers` (used only to download and read the checkpoint).
 import torch
 
 from .classification import ModernBertPaperForSequenceClassification
-from .compare_with_hf import config_from_hf, hf_to_ours_state_dict
 from .model import ModernBertPaperForMaskedLM
 
 
@@ -20,6 +19,10 @@ def load_pretrained(name: str = "answerdotai/ModernBERT-base", task: str = "mlm"
                     device: str | torch.device = "cpu"):
     
     from transformers import ModernBertForMaskedLM
+
+    # Imported here, not at module level: the package __init__ imports this file, and a module-level
+    # import would make `python -m modernbert.compare_with_hf` print a RuntimeWarning.
+    from .compare_with_hf import config_from_hf, hf_to_ours_state_dict
     
     hf = ModernBertForMaskedLM.from_pretrained(name)
     cfg = config_from_hf(hf.config)
