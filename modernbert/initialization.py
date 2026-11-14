@@ -50,6 +50,8 @@ def init_modernbert_weights(model: nn.Module, config: ModernBertPaperConfig) -> 
             elif leaf == "lm_head":
                 if not tied:  # tied decoder shares the embedding matrix, already initialized
                     _trunc_normal_(module.weight, stds["final_out"], cutoff)
+            elif leaf == "classifier":  # task head on top of the pooled vector
+                _trunc_normal_(module.weight, stds["final_out"], cutoff)
             else:
                 raise RuntimeError(f"No init rule for linear layer '{name}'")
             if module.bias is not None:

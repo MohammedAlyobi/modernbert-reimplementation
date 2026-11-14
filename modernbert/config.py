@@ -44,6 +44,11 @@ class ModernBertPaperConfig:
     tie_word_embeddings: bool = True
     masked_prediction: bool = False      # True = run head/decoder only on positions with labels
 
+    # --- classification head (GLUE) -----------------------------------------------------------  
+    num_labels: int = 2         # 1 = regression (STS-B), 2-3 = classification
+    classifier_pooling: str = "mean" # "mean" over real tokens, or "cls" = first token; loaders copy the checkpoint's value
+    classifier_dropout: float = 0.0      # dropout between the head and the classifier
+    
     # --- initialization ("full_megatron" in the reference) --------------------------------
     initializer_range: float = 0.02
     init_cutoff_factor: float = 2.0      # truncate the normal at +/- 2 std

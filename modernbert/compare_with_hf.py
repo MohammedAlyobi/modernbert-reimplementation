@@ -32,12 +32,15 @@ def config_from_hf(hf_cfg) -> ModernBertPaperConfig:
         mlp_in_bias=hf_cfg.mlp_bias,
         mlp_out_bias=hf_cfg.mlp_bias,
         sliding_window=hf_cfg.local_attention,
-        global_attn_every_n_layers=hf_cfg.global_attn_every_n_layers,
+        global_attn_every_n_layers=getattr(hf_cfg, "global_attn_every_n_layers", 3),  # HF default when the config omits it
         rotary_emb_base=rope["full_attention"]["rope_theta"],
         local_attn_rotary_emb_base=rope["sliding_attention"]["rope_theta"],
         head_pred_bias=hf_cfg.classifier_bias,
         decoder_bias=hf_cfg.decoder_bias,
         pad_token_id=hf_cfg.pad_token_id,
+        num_labels=hf_cfg.num_labels,
+        classifier_pooling=hf_cfg.classifier_pooling,
+        classifier_dropout=hf_cfg.classifier_dropout,
     )
 
 
