@@ -1,0 +1,6 @@
+torch>=2.1
+transformers>=5.0
+numpy
+datasets
+scipy
+pytest

@@ -55,7 +55,7 @@ class ModernBertPaperForMaskedLM(nn.Module): # wraps the encoder with a predicti
             else nn.Identity()
         )
         # Decoder bias: the paper keeps this ONE bias to soften the effect of weight tying.
-        self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=config.decoder_bias) # Vocab projection: This is where each hidden vector becomes a vocabulary prediction. [B,S,768] -> [B,S,30522]
+        self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=config.decoder_bias) # Vocab projection: This is where each hidden vector becomes a vocabulary prediction. [B,S,768] -> [B,S,50368]
         if config.tie_word_embeddings:
             self.lm_head.weight = self.model.embeddings.token_embedding.weight 
         # Initialize the whole model (encoder again + head) with the ModernBERT scheme. 
