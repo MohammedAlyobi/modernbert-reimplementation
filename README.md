@@ -1,8 +1,16 @@
 # ModernBERT, reimplemented from scratch
 
-A compact, readable PyTorch reimplementation of [ModernBERT](https://arxiv.org/abs/2412.13663), written to learn the architecture piece by piece and checked against the released model at every step.
+A compact, readable PyTorch reimplementation of [ModernBERT](https://arxiv.org/abs/2412.13663) that I wrote by hand to learn the architecture piece by piece, checking it against the released model at every step.
 
 The code loads the released `answerdotai/ModernBERT-base` weights into its own classes and produces the same outputs as the Hugging Face implementation.
+
+## How I built it
+
+**The model is hand-written.** I typed every file of the core model myself, one module at a time, while working through the paper and the reference implementation: the configuration, the embeddings, rotary position embeddings, the local/global attention mask, the GeGLU feed-forward layer, the Transformer block, the weight initialization and the masked-language-model head (`modernbert/`). Writing it out line by line, getting things wrong and tracking the bugs down was the point of the project.
+
+**I verified it myself.** I ran every check and experiment on Colab, read the outputs, and compared them with the paper: the bit-identical match against Hugging Face, the layer-by-layer comparison, the probes, and the SST-2 fine-tuning runs.
+
+**I used an AI assistant as a tutor and reviewer.** Claude (Anthropic) audited my code against the reference implementation, explained concepts I was stuck on, and pointed out bugs for me to fix. It also drafted most of the supporting tooling: the comparison and benchmark scripts, the classification head and GLUE fine-tuning script, the test suite, I reviewed, integrated and ran all of it.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MohammedAlyobi/modernbert-reimplementation/blob/main/notebooks/modernbert_colab.ipynb)
 
